@@ -24,12 +24,64 @@
 //!     Report::new(err).to_string(),
 //! );
 //! ```
+//!
+//! Use [`ResultExt::expect_or_report`] or [`ResultExt::unwrap_or_report`] to include the error
+//! and its sources in a panic message.
+//!
+//! ```should_panic
+//! use std::ffi::CString;
+//!
+//! use err_report::ResultExt as _;
+//!
+//! let name = CString::new([b'f', 0xff]).unwrap();
+//! name.into_string().expect_or_report("name should be UTF-8");
+//! ```
+//!
+//! The panic message includes the cause of the conversion error.
+//!
+//! ```text
+//! name should be UTF-8: C string contained non-utf8 bytes: invalid utf-8 sequence of 1 bytes from index 1
+//! ```
 
 pub use core::error::Error;
 // pub use core::error::{Request, request_ref, request_value};
 
 // use std::backtrace::Backtrace;
 use std::fmt::{self, Write as _};
+
+/// Extends [`Result`] with methods that use [`Report`] to format panic messages.
+pub trait ResultExt<T> {
+    /// Returns the contained [`Ok`] value.
+    ///
+    /// Equivalent to `self.map_err(Report::new).expect(msg)`.
+    ///
+    /// # Panics
+    ///
+    /// Panics on [`Err`] with `msg` followed by the error and its sources.
+    #[track_caller]
+    fn expect_or_report(self, msg: &str) -> T;
+
+    /// Returns the contained [`Ok`] value.
+    ///
+    /// Equivalent to `self.map_err(Report::new).unwrap()`.
+    ///
+    /// # Panics
+    ///
+    /// Panics on [`Err`] with the standard [`Result::unwrap`] message followed by the error
+    /// and its sources.
+    #[track_caller]
+    fn unwrap_or_report(self) -> T;
+}
+
+impl<T, E: Error> ResultExt<T> for Result<T, E> {
+    fn expect_or_report(self, msg: &str) -> T {
+        self.map_err(Report::new).expect(msg)
+    }
+
+    fn unwrap_or_report(self) -> T {
+        self.map_err(Report::new).unwrap()
+    }
+}
 
 /// An error reporter that prints an error and its sources.
 ///

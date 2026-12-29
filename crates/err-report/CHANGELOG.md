@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add `ResultExt::expect_or_report` and `ResultExt::unwrap_or_report` to include the error chain in panic messages.
+
 ## 0.1.5
 
 - Lower the minimum supported Rust version (MSRV) to 1.81.

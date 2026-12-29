@@ -12,7 +12,7 @@
 
 <!-- cargo-rdme start -->
 
-Clone of the unstable [`std::error::Report`] type.
+Clone of the unstable [`std::error::Report`](https://doc.rust-lang.org/stable/std/error/struct.Report.html) type.
 
 Backtrace support is omitted due to nightly requirement.
 
@@ -37,6 +37,24 @@ assert_eq!(
     "C string contained non-utf8 bytes: invalid utf-8 sequence of 1 bytes from index 1",
     Report::new(err).to_string(),
 );
+```
+
+Use [`ResultExt::expect_or_report`](https://docs.rs/err-report/latest/err_report/trait.ResultExt.html#tymethod.expect_or_report) or [`ResultExt::unwrap_or_report`](https://docs.rs/err-report/latest/err_report/trait.ResultExt.html#tymethod.unwrap_or_report) to include the error
+and its sources in a panic message.
+
+```rust
+use std::ffi::CString;
+
+use err_report::ResultExt as _;
+
+let name = CString::new([b'f', 0xff]).unwrap();
+name.into_string().expect_or_report("name should be UTF-8");
+```
+
+The panic message includes the cause of the conversion error.
+
+```text
+name should be UTF-8: C string contained non-utf8 bytes: invalid utf-8 sequence of 1 bytes from index 1
 ```
 
 <!-- cargo-rdme end -->
