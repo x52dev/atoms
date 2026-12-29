@@ -74,9 +74,39 @@ clippy-watch toolchain="":
 
 # Run tests on each crate using its declared MSRV.
 test-msrv: downgrade-for-msrv
-    cargo hack --workspace --rust-version test --no-default-features
-    cargo hack --workspace --rust-version test
-    cargo hack --workspace --rust-version test --all-features
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    # Older Cargo versions parse every member manifest, even with --package.
+    # Give each MSRV its own workspace with the same inherited settings and locked versions.
+    tmp=$(mktemp -d)
+    trap 'rm -rf "$tmp"' EXIT
+
+    cargo +stable metadata --no-deps --format-version=1 \
+        | jq -er '.packages[] | [(.rust_version // error("Missing rust-version for \(.name)")), .manifest_path] | @tsv' \
+        | while IFS=$'\t' read -r msrv manifest; do
+            mkdir -p "$tmp/$msrv/crates"
+            ln -s "${manifest%/Cargo.toml}" "$tmp/$msrv/crates/"
+        done
+
+    export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$PWD/target}"
+    failed=0
+    for workspace in "$tmp"/*; do
+        msrv=${workspace##*/}
+        echo "Testing with Rust $msrv"
+        cp Cargo.toml Cargo.lock "$workspace/"
+
+        args=(--workspace --manifest-path "$workspace/Cargo.toml")
+        cargo "+$msrv" test "${args[@]}" --no-default-features || failed=1
+        cargo "+$msrv" test "${args[@]}" || failed=1
+        cargo "+$msrv" test "${args[@]}" --all-features || failed=1
+
+        if [[ -d "$workspace/crates/truncate-safe" ]]; then
+            just test-no-alloc "+$msrv" || failed=1
+        fi
+    done
+
+    exit "$failed"
 
 # Run tests on all crates in workspace using specified (or default) toolchain.
 test toolchain="": (test-no-docs toolchain) (test-docs toolchain)
