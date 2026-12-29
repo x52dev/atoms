@@ -5,7 +5,7 @@
 [![crates.io](https://img.shields.io/crates/v/collectools?label=latest)](https://crates.io/crates/collectools)
 [![Documentation](https://docs.rs/collectools/badge.svg)](https://docs.rs/collectools)
 ![MIT or Apache 2.0 licensed](https://img.shields.io/crates/l/collectools.svg)
-![Version](https://img.shields.io/badge/rustc-1.64+-ab6000.svg)
+![Version](https://img.shields.io/badge/rustc-1.100+-ab6000.svg)
 
 <!-- cargo-rdme start -->
 
@@ -18,7 +18,7 @@ These traits are implemented for:
 
 - `Vec`
 - `arrayvec::ArrayVec`
-- `smallvec::SmallVec`
+- `smallvec::SmallVec` (v1 and v2)
 - `tinyvec::ArrayVec`
 
 Appending to a full fixed-capacity collection panics.

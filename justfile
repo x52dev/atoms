@@ -74,9 +74,17 @@ clippy-watch toolchain="":
 
 # Run tests on each crate using its declared MSRV.
 test-msrv: downgrade-for-msrv
-    cargo hack --workspace --rust-version test --no-default-features
-    cargo hack --workspace --rust-version test
-    cargo hack --workspace --rust-version test --all-features
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    failed=0
+    cargo hack --rust-version --each-feature --keep-going test -p collectools -p err-report -p truncate-safe || failed=1
+
+    msrv=$(cargo metadata --no-deps --format-version=1 \
+        | jq -er '.packages[] | select(.name == "truncate-safe").rust_version')
+    just test-no-alloc "+$msrv" || failed=1
+
+    exit "$failed"
 
 # Run tests on all crates in workspace using specified (or default) toolchain.
 test toolchain="": (test-no-docs toolchain) (test-docs toolchain)

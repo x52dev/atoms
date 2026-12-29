@@ -7,7 +7,7 @@
 //!
 //! - `Vec`
 //! - `arrayvec::ArrayVec`
-//! - `smallvec::SmallVec`
+//! - `smallvec::SmallVec` (v1 and v2)
 //! - `tinyvec::ArrayVec`
 //!
 //! Appending to a full fixed-capacity collection panics.
@@ -37,7 +37,8 @@
 //! ```
 
 mod arrayvec;
-mod smallvec;
+mod smallvec_1;
+mod smallvec_2;
 mod tinyvec;
 mod vec;
 

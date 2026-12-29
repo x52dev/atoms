@@ -165,7 +165,7 @@ dependencies:
         repo_id: 442947557
     'x52dev/actions@main':
         ref: 'main'
-        commit: 'sha1-4982b60737cc0895a11e9147a573293aee0dcb0a'
+        commit: 'sha1-39d4f38a5c8e3434f90d145aa25e62e41eca3c62'
         owner_id: 140988044
         repo_id: 1321992271
         uses:
