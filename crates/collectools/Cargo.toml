@@ -1,6 +1,6 @@
 [package]
 name = "collectools"
-version = "0.1.4"
+version = "0.1.5"
 description = "Collection traits and implementations for common crates"
 categories = ["data-structures"]
 keywords = ["collections", "list", "arrayvec", "smallvec", "tinyvec"]

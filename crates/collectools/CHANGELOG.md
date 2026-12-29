@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.1.5
+
 - Add support for `smallvec` v2.
 - Raise the minimum supported Rust version (MSRV) to 1.100.
 
