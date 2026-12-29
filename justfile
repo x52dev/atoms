@@ -59,11 +59,6 @@ update-readmes:
         | jq -r '.packages[].name' \
         | xargs -n 1 cargo rdme --force --workspace-project
 
-# Downgrade dev-dependencies necessary to run MSRV checks/tests.
-[private]
-downgrade-for-msrv:
-    @ echo "No downgrades currently needed for MSRV testing"
-
 # Run tests on all crates in workspace using specified (or default) toolchain.
 clippy toolchain="":
     cargo {{ toolchain }} clippy --workspace --all-targets --all-features
@@ -73,38 +68,16 @@ clippy-watch toolchain="":
     cargo watch -- just clippy {{ toolchain }}
 
 # Run tests on each crate using its declared MSRV.
-test-msrv: downgrade-for-msrv
+test-msrv:
     #!/usr/bin/env bash
     set -euo pipefail
 
-    # Older Cargo versions parse every member manifest, even with --package.
-    # Give each MSRV its own workspace with the same inherited settings and locked versions.
-    tmp=$(mktemp -d)
-    trap 'rm -rf "$tmp"' EXIT
-
-    cargo +stable metadata --no-deps --format-version=1 \
-        | jq -er '.packages[] | [(.rust_version // error("Missing rust-version for \(.name)")), .manifest_path] | @tsv' \
-        | while IFS=$'\t' read -r msrv manifest; do
-            mkdir -p "$tmp/$msrv/crates"
-            ln -s "${manifest%/Cargo.toml}" "$tmp/$msrv/crates/"
-        done
-
-    export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$PWD/target}"
     failed=0
-    for workspace in "$tmp"/*; do
-        msrv=${workspace##*/}
-        echo "Testing with Rust $msrv"
-        cp Cargo.toml Cargo.lock "$workspace/"
+    cargo hack --rust-version --each-feature --keep-going test -p collectools -p err-report -p truncate-safe || failed=1
 
-        args=(--workspace --manifest-path "$workspace/Cargo.toml")
-        cargo "+$msrv" test "${args[@]}" --no-default-features || failed=1
-        cargo "+$msrv" test "${args[@]}" || failed=1
-        cargo "+$msrv" test "${args[@]}" --all-features || failed=1
-
-        if [[ -d "$workspace/crates/truncate-safe" ]]; then
-            just test-no-alloc "+$msrv" || failed=1
-        fi
-    done
+    msrv=$(cargo metadata --no-deps --format-version=1 \
+        | jq -er '.packages[] | select(.name == "truncate-safe").rust_version')
+    just test-no-alloc "+$msrv" || failed=1
 
     exit "$failed"
 

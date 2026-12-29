@@ -6,7 +6,7 @@ categories = ["data-structures"]
 keywords = ["collections", "list", "arrayvec", "smallvec", "tinyvec"]
 repository.workspace = true
 license.workspace = true
-edition = "2024"
+edition = "2021"
 rust-version = "1.100"
 
 [dependencies]
