@@ -25,8 +25,26 @@
 //! );
 //! ```
 //!
-//! Use [`ResultExt::expect_or_report`] or [`ResultExt::unwrap_or_report`] to include the error
-//! and its sources in a panic message.
+//! Use [`.as_report()`](ErrorExt#method.as_report) to borrow an error for logging.
+//! Use [`.into_report()`](ErrorExt#method.into_report) to move the error into a report.
+//!
+//! ```
+//! use std::io;
+//!
+//! use err_report::{ErrorExt as _, Report};
+//!
+//! fn read_config() -> Result<String, Report<io::Error>> {
+//!     std::fs::read_to_string("config.toml").map_err(|err| {
+//!         eprintln!("Could not read config.toml: {}", err.as_report());
+//!
+//!         err.into_report().pretty(true)
+//!     })
+//! }
+//! ```
+//!
+//! Use [`.expect_or_report()`](ResultExt::expect_or_report) or
+//! [`.unwrap_or_report()`](ResultExt::unwrap_or_report) to include the error and its
+//! sources in a panic message.
 //!
 //! ```should_panic
 //! use std::ffi::CString;
@@ -43,45 +61,15 @@
 //! name should be UTF-8: C string contained non-utf8 bytes: invalid utf-8 sequence of 1 bytes from index 1
 //! ```
 
+mod ext;
+
 pub use core::error::Error;
 // pub use core::error::{Request, request_ref, request_value};
 
 // use std::backtrace::Backtrace;
 use std::fmt::{self, Write as _};
 
-/// Extends [`Result`] with methods that use [`Report`] to format panic messages.
-pub trait ResultExt<T> {
-    /// Returns the contained [`Ok`] value.
-    ///
-    /// Equivalent to `self.map_err(Report::new).expect(msg)`.
-    ///
-    /// # Panics
-    ///
-    /// Panics on [`Err`] with `msg` followed by the error and its sources.
-    #[track_caller]
-    fn expect_or_report(self, msg: &str) -> T;
-
-    /// Returns the contained [`Ok`] value.
-    ///
-    /// Equivalent to `self.map_err(Report::new).unwrap()`.
-    ///
-    /// # Panics
-    ///
-    /// Panics on [`Err`] with the standard [`Result::unwrap`] message followed by the error
-    /// and its sources.
-    #[track_caller]
-    fn unwrap_or_report(self) -> T;
-}
-
-impl<T, E: Error> ResultExt<T> for Result<T, E> {
-    fn expect_or_report(self, msg: &str) -> T {
-        self.map_err(Report::new).expect(msg)
-    }
-
-    fn unwrap_or_report(self) -> T {
-        self.map_err(Report::new).unwrap()
-    }
-}
+pub use self::ext::{ErrorExt, ResultExt};
 
 /// An error reporter that prints an error and its sources.
 ///
@@ -149,7 +137,8 @@ impl<T, E: Error> ResultExt<T> for Result<T, E> {
 /// ## Output consistency
 ///
 /// Report prints the same output via `Display` and `Debug`, so it works well with
-/// [`Result::unwrap`]/[`Result::expect`] which print their `Err` variant via `Debug`:
+/// [`.unwrap()`](Result::unwrap) and [`.expect()`](Result::expect), which print their `Err`
+/// variant via `Debug`:
 ///
 /// ```should_panic
 /// use err_report::Report;

@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- Add `ResultExt::expect_or_report` and `ResultExt::unwrap_or_report` to include the error chain in panic messages.
+- Add `ErrorExt::as_report()` and `ErrorExt::into_report()` to borrow an error or move it into a report.
+- Add `ResultExt::expect_or_report()` and `ResultExt::unwrap_or_report()` to include the error chain in panic messages.
 
 ## 0.1.5
 

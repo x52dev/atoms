@@ -2,7 +2,7 @@
 
 use std::{error::Error as StdError, fmt, io};
 
-use err_report::{Report, ResultExt as _};
+use err_report::{ErrorExt as _, Report, ResultExt as _};
 
 #[derive(Debug)]
 struct WrappedError<E>(&'static str, E);
@@ -30,6 +30,40 @@ fn read_config() -> Result<String, impl StdError> {
             io::Error::other("file not found"),
         ),
     ))
+}
+
+#[test]
+fn as_report_borrows_error_and_includes_sources() {
+    let err = read_config().unwrap_err();
+
+    assert_eq!(
+        err.as_report().to_string(),
+        "failed to read config: could not open config.toml: file not found"
+    );
+    assert_eq!(err.to_string(), "failed to read config");
+}
+
+#[test]
+fn as_report_accepts_dyn_error() {
+    let err = WrappedError("Wrapped", io::Error::other("Root error"));
+    let err = &err as &dyn StdError;
+    let report: Report<&dyn StdError> = err.as_report();
+
+    assert_eq!(
+        report.pretty(true).to_string(),
+        "Wrapped\n\nCaused by:\n      Root error"
+    );
+}
+
+#[test]
+fn into_report_owns_error_and_includes_sources() {
+    let report: Report<WrappedError<io::Error>> = {
+        let err = WrappedError("Wrapped", io::Error::other("Root error"));
+
+        err.into_report()
+    };
+
+    assert_eq!(report.to_string(), "Wrapped: Root error");
 }
 
 #[test]

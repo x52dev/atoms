@@ -39,8 +39,26 @@ assert_eq!(
 );
 ```
 
-Use [`ResultExt::expect_or_report`](https://docs.rs/err-report/latest/err_report/trait.ResultExt.html#tymethod.expect_or_report) or [`ResultExt::unwrap_or_report`](https://docs.rs/err-report/latest/err_report/trait.ResultExt.html#tymethod.unwrap_or_report) to include the error
-and its sources in a panic message.
+Use [`.as_report()`](https://docs.rs/err-report/latest/err_report/ext/trait.ErrorExt.html#method.as_report) to borrow an error for logging.
+Use [`.into_report()`](https://docs.rs/err-report/latest/err_report/ext/trait.ErrorExt.html#method.into_report) to move the error into a report.
+
+```rust
+use std::io;
+
+use err_report::{ErrorExt as _, Report};
+
+fn read_config() -> Result<String, Report<io::Error>> {
+    std::fs::read_to_string("config.toml").map_err(|err| {
+        eprintln!("Could not read config.toml: {}", err.as_report());
+
+        err.into_report().pretty(true)
+    })
+}
+```
+
+Use [`.expect_or_report()`](https://docs.rs/err-report/latest/err_report/ext/trait.ResultExt.html#tymethod.expect_or_report) or
+[`.unwrap_or_report()`](https://docs.rs/err-report/latest/err_report/ext/trait.ResultExt.html#tymethod.unwrap_or_report) to include the error and its
+sources in a panic message.
 
 ```rust
 use std::ffi::CString;
