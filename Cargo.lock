@@ -10,7 +10,7 @@ checksum = "47a64a0fd06e123e9e3cf3ad01432af17dcab8185e8023edcf184fe696f9675d"
 
 [[package]]
 name = "collectools"
-version = "0.1.4"
+version = "0.1.5"
 dependencies = [
  "arrayvec",
  "smallvec 1.16.6",
