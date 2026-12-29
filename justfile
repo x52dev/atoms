@@ -59,6 +59,11 @@ update-readmes:
         | jq -r '.packages[].name' \
         | xargs -n 1 cargo rdme --force --workspace-project
 
+# Downgrade dev-dependencies necessary to run MSRV checks/tests.
+[private]
+downgrade-for-msrv:
+    @ echo "No downgrades currently needed for MSRV testing"
+
 # Run tests on all crates in workspace using specified (or default) toolchain.
 clippy toolchain="":
     cargo {{ toolchain }} clippy --workspace --all-targets --all-features
@@ -68,7 +73,7 @@ clippy-watch toolchain="":
     cargo watch -- just clippy {{ toolchain }}
 
 # Run tests on each crate using its declared MSRV.
-test-msrv:
+test-msrv: downgrade-for-msrv
     #!/usr/bin/env bash
     set -euo pipefail
 
