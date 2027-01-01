@@ -59,7 +59,7 @@ jobs:
           cache-key: ${{ hashFiles('flake.lock') }}
 
       - name: Install Nix
-        uses: nixbuild/nix-quick-install-action@v35
+        uses: nixbuild/nix-quick-install-action@v36
 
       - name: Enter Nix devshell
         id: devshell
@@ -114,7 +114,7 @@ jobs:
           cache-key: ${{ hashFiles('flake.lock') }}
 
       - name: Install Nix
-        uses: nixbuild/nix-quick-install-action@v35
+        uses: nixbuild/nix-quick-install-action@v36
 
       - name: Enter Nix devshell
         id: devshell
